@@ -1,0 +1,78 @@
+---
+// [lang]/archive.astro — Document archive with filters and Pagefind search
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocumentCard from '../../components/DocumentCard.astro';
+import FilterPanel from '../../components/FilterPanel.astro';
+import { getCollection } from 'astro:content';
+import { getLang, t, localePath } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'bn' } },
+  ];
+}
+
+const { lang: langParam } = Astro.params;
+const lang = getLang(langParam);
+const currentPath = `/${lang}/archive`;
+
+const allDocs = await getCollection('documents');
+const sortedDocs = allDocs.sort(
+  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+);
+
+// Build unique filter lists (always use English values as data- attributes)
+const sectors   = [...new Set(sortedDocs.map(d => d.data.sector_en))].sort();
+const districts = [...new Set(sortedDocs.map(d => d.data.district_en))].sort();
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(lang, 'archive.title')}
+  description={t(lang, 'archive.subtitle')}
+  currentPath={currentPath}
+>
+  <div class="container">
+    <div class="archive-header">
+      <h1>{t(lang, 'archive.title')}</h1>
+      <p class="text-muted">{t(lang, 'archive.subtitle')}</p>
+    </div>
+
+    <!-- Pagefind search box -->
+    <div id="search" data-pagefind-ignore></div>
+
+    <!-- Filter controls -->
+    <FilterPanel lang={lang} sectors={sectors} districts={districts} />
+
+    <!-- Document list -->
+    <div class="docs-grid" id="docs-grid" data-pagefind-ignore>
+      {sortedDocs.length === 0 ? (
+        <p class="text-muted">{t(lang, 'archive.no_results')}</p>
+      ) : (
+        sortedDocs.map(doc => (
+          <DocumentCard
+            lang={lang}
+            slug={doc.slug}
+            title_en={doc.data.title_en}
+            title_bn={doc.data.title_bn}
+            date={doc.data.date}
+            sector_en={doc.data.sector_en}
+            sector_bn={doc.data.sector_bn}
+            district_en={doc.data.district_en}
+            district_bn={doc.data.district_bn}
+            verification_status={doc.data.verification_status}
+            summary_en={doc.data.summary_en}
+            summary_bn={doc.data.summary_bn}
+          />
+        ))
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<!-- Initialize Pagefind UI (external scripts for strict CSP: script-src 'self') -->
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline src="/js/pagefind-init.js"></script>
+

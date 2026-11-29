@@ -1,0 +1,21 @@
+# Brittanto Pipeline — Python Dependencies
+# Pin all versions. Update only after reviewing changelogs.
+# Install in an isolated venv: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# PDF-to-image conversion (used by ocr.py)
+img2pdf==0.5.1
+
+# PDF manipulation (optional: for redaction verification)
+pikepdf==9.3.0
+
+# Testing utilities
+pytest==8.3.3
+
+# Note: The following tools must be installed at the OS level (not via pip):
+#   mat2        → apt install mat2
+#   exiftool    → apt install exiftool
+#   tesseract   → apt install tesseract-ocr tesseract-ocr-ben tesseract-ocr-eng
+#   pdftoppm    → apt install poppler-utils
+#   pdftotext   → apt install poppler-utils
+#   gpg         → apt install gnupg
+

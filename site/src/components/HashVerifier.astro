@@ -1,0 +1,65 @@
+---
+// HashVerifier.astro
+// Client-side SHA-256 verification using the browser's built-in SubtleCrypto API.
+// No library needed. No network calls.
+import type { Lang } from '../i18n/utils';
+import { t } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  expectedHash: string;
+  filename: string;
+}
+
+const { lang, expectedHash, filename } = Astro.props;
+---
+
+<div class="hash-verifier">
+  <h4>{t(lang, 'document.hash_how')}</h4>
+
+  <div class="integrity-box">
+    <p class="text-sm text-muted">{t(lang, 'document.hash_desc')}</p>
+    <div class="hash-display" aria-label="SHA-256 hash">{expectedHash}</div>
+
+    <div class="verify-steps">
+      <ol>
+        <li>{t(lang, 'document.hash_step1')}</li>
+        <li>
+          {t(lang, 'document.hash_step2')}:
+          <pre><code>sha256sum {filename}</code></pre>
+          {lang === 'en' ? 'Or on Windows (PowerShell):' : 'বা Windows PowerShell-এ:'}
+          <pre><code>Get-FileHash {filename} -Algorithm SHA256</code></pre>
+        </li>
+        <li>{t(lang, 'document.hash_step3')}</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Browser-based verifier -->
+  <div class="hash-verifier" id="hash-verifier-widget" data-expected-hash={expectedHash}>
+    <h4>
+      {lang === 'en'
+        ? 'Or verify directly in your browser:'
+        : 'অথবা সরাসরি ব্রাউজারে যাচাই করুন:'}
+    </h4>
+    <div class="hash-verifier-input-row">
+      <input
+        type="file"
+        id="verify-file-input"
+        aria-label={lang === 'en' ? 'Select downloaded file to verify' : 'ডাউনলোড করা ফাইল নির্বাচন করুন'}
+      />
+      <button class="verify-btn" id="verify-btn" type="button">
+        {lang === 'en' ? 'Verify' : 'যাচাই করুন'}
+      </button>
+    </div>
+    <div
+      class="verify-result"
+      id="verify-result"
+      role="alert"
+      aria-live="assertive"
+    ></div>
+  </div>
+</div>
+
+<script is:inline src="/js/hash-verifier.js"></script>
+

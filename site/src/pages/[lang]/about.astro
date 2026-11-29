@@ -1,0 +1,106 @@
+---
+// [lang]/about.astro — About page
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLang, t, localePath } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'bn' } },
+  ];
+}
+
+const { lang: langParam } = Astro.params;
+const lang = getLang(langParam);
+const currentPath = `/${lang}/about`;
+
+// IMPORTANT: Replace with your actual GPG public key block after generating it
+const GPG_PUBLIC_KEY = `-----BEGIN PGP PUBLIC KEY BLOCK-----
+[REPLACE WITH ACTUAL BRITTANTO GPG PUBLIC KEY]
+-----END PGP PUBLIC KEY BLOCK-----`;
+
+const GPG_FINGERPRINT = 'REPLACE WITH ACTUAL FINGERPRINT';
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(lang, 'about.title')}
+  description={t(lang, 'about.mission_text')}
+  currentPath={currentPath}
+>
+  <div class="container">
+    <div class="about-page">
+      <h1>{t(lang, 'about.title')}</h1>
+
+      <!-- Mission -->
+      <section style="margin-top: var(--space-xl);">
+        <h2 class="section-title">{t(lang, 'about.mission_title')}</h2>
+        <p>{t(lang, 'about.mission_text')}</p>
+      </section>
+
+      <!-- Principles -->
+      <section style="margin-top: var(--space-2xl);">
+        <h2 class="section-title">{t(lang, 'about.principles_title')}</h2>
+        <div class="principles-grid">
+          <div class="principle-card">
+            <h3>{t(lang, 'about.principle1_title')}</h3>
+            <p>{t(lang, 'about.principle1_text')}</p>
+          </div>
+          <div class="principle-card">
+            <h3>{t(lang, 'about.principle2_title')}</h3>
+            <p>{t(lang, 'about.principle2_text')}</p>
+          </div>
+          <div class="principle-card">
+            <h3>{t(lang, 'about.principle3_title')}</h3>
+            <p>{t(lang, 'about.principle3_text')}</p>
+          </div>
+          <div class="principle-card">
+            <h3>{t(lang, 'about.principle4_title')}</h3>
+            <p>{t(lang, 'about.principle4_text')}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial policy link -->
+      <section id="editorial-policy" style="margin-top: var(--space-2xl);">
+        <h2 class="section-title">{t(lang, 'about.policy_title')}</h2>
+        <p>
+          <a href={localePath('/about', lang === 'en' ? 'en' : 'bn') + '#editorial-policy'}>
+            {t(lang, 'about.policy_link')} →
+          </a>
+        </p>
+      </section>
+
+      <!-- Corrections -->
+      <section style="margin-top: var(--space-2xl);">
+        <h2 class="section-title">{t(lang, 'about.corrections_title')}</h2>
+        <p class="text-muted">{t(lang, 'about.corrections_text')}</p>
+      </section>
+
+      <!-- PGP Public Key -->
+      <section id="pgp-key" style="margin-top: var(--space-2xl);">
+        <h2 class="section-title">{t(lang, 'about.pgp_title')}</h2>
+        <p class="text-muted">{t(lang, 'about.pgp_desc')}</p>
+        <p class="text-sm mt-sm">
+          <strong>{lang === 'en' ? 'Fingerprint:' : 'ফিঙ্গারপ্রিন্ট:'}</strong>
+          <code>{GPG_FINGERPRINT}</code>
+        </p>
+        <details style="margin-top: var(--space-md);">
+          <summary style="cursor: pointer; color: var(--color-accent); font-size: 0.9rem;">
+            {lang === 'en' ? 'Show PGP public key' : 'PGP পাবলিক কী দেখুন'}
+          </summary>
+          <pre style="margin-top: var(--space-md); font-size: 0.75rem;">{GPG_PUBLIC_KEY}</pre>
+        </details>
+
+        <p class="mt-md text-sm text-muted">
+          {lang === 'en'
+            ? 'To verify document manifests:'
+            : 'ডকুমেন্ট ম্যানিফেস্ট যাচাই করতে:'}
+        </p>
+        <pre style="margin-top: var(--space-sm);"><code>gpg --import brittanto-public-key.asc
+gpg --verify manifest.json.asc</code></pre>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+

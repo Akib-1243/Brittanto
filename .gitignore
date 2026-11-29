@@ -1,0 +1,34 @@
+# Node / Astro build artifacts
+node_modules/
+site/node_modules/
+site/dist/
+site/.astro/
+
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Temporary pipeline working directories
+tmp-raw/
+tmp-clean/
+tmp-ocr/
+tmp-release/
+
+# Secrets, keys, and real submissions — NEVER commit
+*.key
+*.pem
+*.p12
+*.kdbx
+*private*
+*secret*
+hs_ed25519_secret_key
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.env
+.env.*

@@ -1,0 +1,96 @@
+---
+# NOTE: GlobaLeaks already installs and manages its own v3 Tor onion service
+# automatically. Skip this playbook when using install-globaleaks.yml to avoid
+# duplicate/conflicting Tor hidden service configs. Keep this only if you need
+# a standalone Tor hidden service (e.g., for SSH-over-Tor).
+- name: Configure Tor Hidden Service (Optional / Standalone)
+  hosts: intake
+  become: true
+
+  tasks:
+
+    - name: Add Tor Project official APT repository key
+      apt_key:
+        url: https://deb.torproject.org/torproject.org/A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89.asc
+        state: present
+
+    - name: Add Tor Project APT repository
+      apt_repository:
+        repo: "deb https://deb.torproject.org/torproject.org {{ ansible_distribution_release }} main"
+        state: present
+        filename: tor-project
+
+    - name: Install Tor and keyring
+      apt:
+        name:
+          - tor
+          - deb.torproject.org-keyring
+        state: present
+        update_cache: true
+
+    - name: Configure torrc for GlobaLeaks hidden service
+      blockinfile:
+        path: /etc/tor/torrc
+        block: |
+          # Brittanto — Hidden Service Configuration
+          # Tor will manage the .onion address automatically in HiddenServiceDir
+          HiddenServiceDir /var/lib/tor/globaleaks/
+          HiddenServicePort 80 127.0.0.1:8083
+          HiddenServiceVersion 3
+
+          # Security settings
+          HiddenServiceNonAnonymousMode 0
+          SafeLogging 1
+          Log notice file /var/log/tor/notices.log
+        marker: "# {mark} ANSIBLE MANAGED BLOCK — Brittanto Hidden Service"
+      notify: Restart Tor
+
+    - name: Set correct permissions on hidden service directory
+      file:
+        path: /var/lib/tor/globaleaks/
+        state: directory
+        owner: debian-tor
+        group: debian-tor
+        mode: '0700'
+
+    - name: Ensure Tor is running and enabled
+      systemd:
+        name: tor
+        state: started
+        enabled: true
+
+    - name: Wait for Tor to generate hidden service keys
+      wait_for:
+        path: /var/lib/tor/globaleaks/hostname
+        timeout: 60
+
+    - name: Read .onion address
+      slurp:
+        src: /var/lib/tor/globaleaks/hostname
+      register: onion_hostname
+
+    - name: Display .onion address
+      debug:
+        msg: |
+          ═══════════════════════════════════════════════════════════════════
+          Your GlobaLeaks .onion address is:
+
+          {{ onion_hostname.content | b64decode | trim }}
+
+          NEXT STEPS:
+          1. Test this address in Tor Browser from a different machine
+          2. Add this address to the submission page of your Astro site
+          3. Update docs/source-safety-guide.md with this address
+          4. Store this address in your offline KeePassXC database
+
+          The private keys for this onion service are in:
+          /var/lib/tor/globaleaks/hs_ed25519_secret_key
+          Back up this file to an encrypted offline device.
+          ═══════════════════════════════════════════════════════════════════
+
+  handlers:
+    - name: Restart Tor
+      systemd:
+        name: tor
+        state: restarted
+

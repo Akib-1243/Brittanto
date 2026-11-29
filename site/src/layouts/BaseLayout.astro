@@ -1,0 +1,67 @@
+---
+// BaseLayout.astro — shared layout for all pages
+import type { Lang } from '../i18n/utils';
+import { t, otherLang, langName, localePath, switchLangPath } from '../i18n/utils';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const { lang, title, description, currentPath = '/' } = Astro.props;
+const siteName = t(lang, 'site.name');
+const pageTitle = title ? `${title} — ${siteName}` : `${siteName} | ${t(lang, 'site.tagline')}`;
+const pageDesc = description ?? t(lang, 'site.description');
+---
+
+<!doctype html>
+<html lang={lang} dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDesc} />
+
+    <!-- No third-party anything -->
+    <meta name="referrer" content="no-referrer" />
+
+    <!-- Prevent indexing of sensitive admin paths (publication site is public) -->
+    <meta name="robots" content="index, follow" />
+
+    <title>{pageTitle}</title>
+
+    <!-- Canonical -->
+    <link rel="canonical" href={Astro.site + currentPath.slice(1)} />
+
+    <!-- Language alternates -->
+    <link
+      rel="alternate"
+      hreflang={lang}
+      href={Astro.site + currentPath.slice(1)}
+    />
+    <link
+      rel="alternate"
+      hreflang={otherLang(lang)}
+      href={Astro.site + switchLangPath(currentPath, otherLang(lang)).slice(1)}
+    />
+
+    <!-- Favicons — simple SVG -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <Header lang={lang} currentPath={currentPath} />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+  </body>
+</html>
+

@@ -1,0 +1,53 @@
+---
+// Header.astro — Cyber-minimalist 3-part navigation bar
+import type { Lang } from '../i18n/utils';
+import { t, localePath } from '../i18n/utils';
+import LanguageToggle from './LanguageToggle.astro';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+---
+
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="header-inner">
+      <a href={localePath('/', lang)} class="site-logo" aria-label={t(lang, 'site.name')}>
+        <span>BRITTANTO</span>
+        <span class="logo-sep" aria-hidden="true">·</span>
+        <span class="logo-bn">বৃত্তান্ত</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <a
+          href={localePath('/', lang)}
+          aria-current={currentPath === `/${lang}/` || currentPath === `/${lang}` ? 'page' : undefined}
+        >
+          {t(lang, 'nav.home')}
+        </a>
+        <a
+          href={localePath('/archive', lang)}
+          aria-current={currentPath.includes('/archive') ? 'page' : undefined}
+        >
+          {t(lang, 'nav.archive')}
+        </a>
+        <a
+          href={localePath('/about', lang)}
+          aria-current={currentPath.includes('/about') ? 'page' : undefined}
+        >
+          {t(lang, 'nav.about')}
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <LanguageToggle lang={lang} currentPath={currentPath} />
+        <a href={localePath('/submit', lang)} class="nav-submit-btn">
+          {t(lang, 'nav.submit')}
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

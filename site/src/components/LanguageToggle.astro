@@ -1,0 +1,44 @@
+---
+// LanguageToggle.astro
+import type { Lang } from '../i18n/utils';
+import { otherLang, langName, switchLangPath } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const target = otherLang(lang);
+const targetPath = switchLangPath(currentPath, target);
+const targetName = langName(target);
+---
+
+<a
+  href={targetPath}
+  class="lang-toggle"
+  aria-label={`Switch to ${targetName}`}
+  title={`Switch to ${targetName}`}
+>
+  {lang === 'en' ? 'বাংলা' : 'EN'}
+</a>
+
+<style>
+  .lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .lang-toggle:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+</style>
+

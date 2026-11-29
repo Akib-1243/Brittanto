@@ -1,0 +1,6 @@
+# Cloudflare Pages — Redirects
+# Root "/" redirects to English homepage by default.
+# Users can switch to Bangla via the language toggle.
+
+/   /en   302
+

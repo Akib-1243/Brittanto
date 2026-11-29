@@ -1,0 +1,15 @@
+---
+// src/pages/index.astro — Root redirect to English
+// Cloudflare Pages _redirects handles / → /en but this is a fallback.
+---
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content="0; url=/en/" />
+    <title>Brittanto</title>
+  </head>
+  <body>
+    <p>Redirecting... <a href="/en/">Click here</a></p>
+  </body>
+</html>
+

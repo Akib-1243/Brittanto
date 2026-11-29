@@ -1,0 +1,117 @@
+{
+  "site": {
+    "name": "Brittanto",
+    "tagline": "Verified Evidence for Bangladesh",
+    "description": "A secure, anonymous platform for receiving, verifying, and publishing public-interest evidence of corruption and wrongdoing in Bangladesh."
+  },
+  "nav": {
+    "home": "Home",
+    "archive": "Archive",
+    "submit": "Submit Evidence",
+    "about": "About"
+  },
+  "home": {
+    "hero_badge": "Zero-log anonymous evidence intake · Tor v3",
+    "hero_title": "Verified Evidence.<br/>Public Interest.",
+    "hero_subtitle": "Brittanto receives anonymous submissions of evidence of corruption and public-interest wrongdoing in Bangladesh, verifies them, and publishes them for the public.",
+    "submit_cta": "Submit Anonymously",
+    "learn_more": "Browse Archive",
+    "submit_cta_note": "Requires Tor Browser",
+    "trust_label": "Cryptographic & Privacy Stack",
+    "stat1": "IP addresses, cookies, or trackers logged",
+    "stat2": "Hashes & PGP signatures for every release",
+    "stat3": "Metadata stripped via MAT2 & OCR flattening",
+    "stat4": "Anonymous Tor Onion intake availability",
+    "latest_title": "Latest Publications",
+    "view_all": "View all documents",
+    "how_it_works_title": "How It Works",
+    "step1_title": "You submit",
+    "step1_desc": "Using Tor Browser, you upload files and evidence anonymously to our secure drop box. We never log your IP address.",
+    "step2_title": "We verify",
+    "step2_desc": "Our editors strip all identifying metadata from your files, verify the content independently, check for legal concerns, and prepare it for publication.",
+    "step3_title": "We publish",
+    "step3_desc": "Verified, sanitized documents are published here with a cryptographic hash and signature so anyone can verify they have not been tampered with."
+  },
+  "archive": {
+    "title": "Document Archive",
+    "subtitle": "All verified, sanitized documents published by Brittanto.",
+    "search_placeholder": "Search documents...",
+    "filter_sector": "Sector",
+    "filter_district": "District",
+    "filter_status": "Status",
+    "filter_all": "All",
+    "no_results": "No documents match your filters.",
+    "document_count": "document",
+    "documents_count": "documents"
+  },
+  "document": {
+    "published": "Published",
+    "sector": "Sector",
+    "district": "District",
+    "status": "Verification Status",
+    "summary": "Summary",
+    "download_pdf": "Download PDF",
+    "hash_title": "Document Integrity",
+    "hash_desc": "This SHA-256 hash proves the document has not been modified since publication. Verify it yourself:",
+    "hash_how": "How to verify",
+    "hash_step1": "Download the PDF above.",
+    "hash_step2": "On Linux/Mac: run",
+    "hash_step3": "Compare the output to the hash shown above. They must match exactly.",
+    "signature_title": "PGP Signature",
+    "signature_desc": "The complete hash manifest is signed with Brittanto's PGP key.",
+    "signature_link": "View signed manifest",
+    "back_to_archive": "← Back to Archive"
+  },
+  "submit": {
+    "title": "Submit Evidence",
+    "subtitle": "Your submission is anonymous. We never log your IP address.",
+    "warning_title": "Read Before Submitting",
+    "warning_text": "You must use Tor Browser. Do not submit from your workplace computer or network. Read our source safety guide first.",
+    "safety_guide_link": "Read the full source safety guide",
+    "onion_title": "Our Secure Submission Address",
+    "onion_desc": "Copy this address into Tor Browser:",
+    "onion_placeholder": "[ONION_ADDRESS].onion",
+    "onion_note": "This address only works in Tor Browser.",
+    "what_to_send_title": "What You Can Send",
+    "what_to_send": "Documents, photos, audio recordings, spreadsheets, or other evidence of:\n- Government or official corruption\n- Misuse of public funds\n- Human rights violations by state actors\n- Environmental crimes involving public entities\n- Other matters of significant public interest in Bangladesh",
+    "what_not_title": "What We Cannot Accept",
+    "what_not": "Private individuals' personal data unrelated to public-interest matters, sexually explicit content, unverifiable allegations without documentary support.",
+    "after_submit_title": "After You Submit",
+    "after_submit": "You will receive a receipt code. Save it somewhere safe — you can use it to check for editor replies or to send additional files."
+  },
+  "about": {
+    "title": "About Brittanto",
+    "mission_title": "Our Mission",
+    "mission_text": "Brittanto (বৃত্তান্ত) exists to give people in Bangladesh a safe, anonymous way to submit evidence of corruption and public-interest wrongdoing to trained editors who verify, sanitize, and publish it responsibly.",
+    "principles_title": "Our Principles",
+    "principle1_title": "Source protection above all",
+    "principle1_text": "We will not publish anything that risks identifying a source. If a feature conflicts with source safety, we drop the feature.",
+    "principle2_title": "Verify before publishing",
+    "principle2_text": "We publish nothing unverified. Credibility is what makes this platform useful.",
+    "principle3_title": "Minimum necessary disclosure",
+    "principle3_text": "We publish only what serves the public interest. We redact personal information of private individuals.",
+    "principle4_title": "Transparent integrity",
+    "principle4_text": "Every document is published with a cryptographic hash and a PGP-signed manifest so anyone can verify it hasn't been tampered with.",
+    "policy_title": "Editorial Policy",
+    "policy_link": "Read our full editorial policy",
+    "corrections_title": "Corrections",
+    "corrections_text": "If we publish something in error, we correct it promptly and openly, with a dated change log. Contact us via our secure submission system.",
+    "pgp_title": "Brittanto PGP Public Key",
+    "pgp_desc": "Import this key to verify our signed manifests:",
+    "pgp_fingerprint": "Fingerprint: [REPLACE WITH ACTUAL FINGERPRINT]"
+  },
+  "status": {
+    "verified": "Verified",
+    "pending": "Pending Review",
+    "unverified": "Unverified"
+  },
+  "footer": {
+    "tagline": "Privacy-first evidence platform for Bangladesh.",
+    "no_cookies": "No cookies. No analytics. No tracking.",
+    "source_guide": "Source Safety Guide",
+    "editorial_policy": "Editorial Policy",
+    "pgp_key": "PGP Key",
+    "rights": "Documents are published for public interest. Contact us via the submission system."
+  }
+}
+

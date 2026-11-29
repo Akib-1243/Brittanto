@@ -1,0 +1,93 @@
+---
+// FilterPanel.astro — client-side filter for the archive page
+import type { Lang } from '../i18n/utils';
+import { t } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  sectors: string[];
+  districts: string[];
+}
+
+const { lang, sectors, districts } = Astro.props;
+---
+
+<div class="filter-row" id="filter-panel" role="search" aria-label="Filter documents">
+  <label class="sr-only" for="filter-sector">{t(lang, 'archive.filter_sector')}</label>
+  <select class="filter-select" id="filter-sector" name="sector">
+    <option value="">{t(lang, 'archive.filter_sector')}: {t(lang, 'archive.filter_all')}</option>
+    {sectors.map(s => <option value={s}>{s}</option>)}
+  </select>
+
+  <label class="sr-only" for="filter-district">{t(lang, 'archive.filter_district')}</label>
+  <select class="filter-select" id="filter-district" name="district">
+    <option value="">{t(lang, 'archive.filter_district')}: {t(lang, 'archive.filter_all')}</option>
+    {districts.map(d => <option value={d}>{d}</option>)}
+  </select>
+
+  <label class="sr-only" for="filter-status">{t(lang, 'archive.filter_status')}</label>
+  <select class="filter-select" id="filter-status" name="status">
+    <option value="">{t(lang, 'archive.filter_status')}: {t(lang, 'archive.filter_all')}</option>
+    <option value="verified">{t(lang, 'status.verified')}</option>
+    <option value="pending">{t(lang, 'status.pending')}</option>
+    <option value="unverified">{t(lang, 'status.unverified')}</option>
+  </select>
+</div>
+
+<p class="text-muted text-sm mt-sm" id="filter-count" aria-live="polite"></p>
+
+<style>
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+  }
+</style>
+
+<script>
+  // Pure vanilla JS — no library. Runs client-side.
+  function initFilters() {
+    const sectorEl   = document.getElementById('filter-sector')   as HTMLSelectElement;
+    const districtEl = document.getElementById('filter-district') as HTMLSelectElement;
+    const statusEl   = document.getElementById('filter-status')   as HTMLSelectElement;
+    const countEl    = document.getElementById('filter-count');
+    const cards      = document.querySelectorAll<HTMLElement>('.doc-card');
+
+    function applyFilters() {
+      const sector   = sectorEl.value.toLowerCase();
+      const district = districtEl.value.toLowerCase();
+      const status   = statusEl.value.toLowerCase();
+      let visible = 0;
+
+      cards.forEach(card => {
+        const cardSector   = (card.dataset.sector   || '').toLowerCase();
+        const cardDistrict = (card.dataset.district || '').toLowerCase();
+        const cardStatus   = (card.dataset.status   || '').toLowerCase();
+
+        const show =
+          (!sector   || cardSector   === sector)   &&
+          (!district || cardDistrict === district) &&
+          (!status   || cardStatus   === status);
+
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${visible} document${visible !== 1 ? 's' : ''} shown`;
+      }
+    }
+
+    sectorEl?.addEventListener('change', applyFilters);
+    districtEl?.addEventListener('change', applyFilters);
+    statusEl?.addEventListener('change', applyFilters);
+  }
+
+  // Run after DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFilters);
+  } else {
+    initFilters();
+  }
+</script>
+

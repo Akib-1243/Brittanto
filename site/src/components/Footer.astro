@@ -1,0 +1,54 @@
+---
+// Footer.astro
+import type { Lang } from '../i18n/utils';
+import { t, localePath } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>{t(lang, 'site.name')} (বৃত্তান্ত)</strong>
+        <p>{t(lang, 'footer.tagline')}</p>
+      </div>
+
+      <nav aria-label="Footer navigation">
+        <ul class="footer-links">
+          <li><a href={localePath('/archive', lang)}>{t(lang, 'nav.archive')}</a></li>
+          <li><a href={localePath('/submit', lang)}>{t(lang, 'nav.submit')}</a></li>
+          <li><a href={localePath('/about', lang)}>{t(lang, 'nav.about')}</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-legal">
+        <ul class="footer-links">
+          <li>
+            <a href={localePath('/submit', lang)}>{t(lang, 'footer.source_guide')}</a>
+          </li>
+          <li>
+            <a href={localePath('/about', lang) + '#editorial-policy'}>
+              {t(lang, 'footer.editorial_policy')}
+            </a>
+          </li>
+          <li>
+            <a href={localePath('/about', lang) + '#pgp-key'}>
+              {t(lang, 'footer.pgp_key')}
+            </a>
+          </li>
+          <li>
+            <a href="/manifest.json.asc">Signed Manifest</a>
+          </li>
+        </ul>
+        <p class="mt-md text-sm">&copy; {year} Brittanto. {t(lang, 'footer.rights')}</p>
+      </div>
+    </div>
+  </div>
+</footer>
+

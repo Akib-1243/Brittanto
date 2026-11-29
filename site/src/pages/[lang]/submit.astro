@@ -1,0 +1,106 @@
+---
+// [lang]/submit.astro — Submit page (source safety + onion address)
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLang, t, localePath } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'bn' } },
+  ];
+}
+
+const { lang: langParam } = Astro.params;
+const lang = getLang(langParam);
+const currentPath = `/${lang}/submit`;
+
+// IMPORTANT: Replace this with your actual .onion address after setup
+const ONION_ADDRESS = 'tkmf67s5whajourd7agyhjjer2hvg2t4iyubbh6xz7dycuk2ouqzc3yd.onion';
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(lang, 'submit.title')}
+  description={t(lang, 'submit.subtitle')}
+  currentPath={currentPath}
+>
+  <div class="container">
+    <div class="submit-page">
+      <h1>{t(lang, 'submit.title')}</h1>
+      <p class="text-muted mt-sm">{t(lang, 'submit.subtitle')}</p>
+
+      <!-- Warning box -->
+      <div class="warning-box" role="alert">
+        <h3>⚠ {t(lang, 'submit.warning_title')}</h3>
+        <p>{t(lang, 'submit.warning_text')}</p>
+        <p style="margin-top: var(--space-sm);">
+          <a href={localePath('/submit', lang === 'en' ? 'bn' : 'en') + '#guide'}>
+            {t(lang, 'submit.safety_guide_link')} →
+          </a>
+        </p>
+      </div>
+
+      <!-- Onion address -->
+      <div class="onion-address-box" id="guide">
+        <p class="text-muted text-sm">{t(lang, 'submit.onion_title')}</p>
+        <p class="onion-address" aria-label="Tor onion address">
+          {ONION_ADDRESS}
+        </p>
+        <p class="text-muted text-sm">{t(lang, 'submit.onion_note')}</p>
+      </div>
+
+      <!-- How to use Tor Browser -->
+      <section style="margin: var(--space-2xl) 0;">
+        <h2>
+          {lang === 'en' ? 'Steps to submit safely' : 'নিরাপদে পাঠানোর ধাপ'}
+        </h2>
+        <ol style="padding-left: var(--space-xl); color: var(--color-text-muted); margin-top: var(--space-md);">
+          <li style="margin-bottom: var(--space-md);">
+            {lang === 'en'
+              ? 'Download Tor Browser from '
+              : 'Tor Browser ডাউনলোড করুন: '}
+            <a href="https://www.torproject.org" rel="noopener noreferrer" target="_blank">
+              torproject.org
+            </a>
+          </li>
+          <li style="margin-bottom: var(--space-md);">
+            {lang === 'en'
+              ? 'Open Tor Browser and copy the address above into the address bar.'
+              : 'Tor Browser খুলুন এবং উপরের ঠিকানাটি অ্যাড্রেস বারে পেস্ট করুন।'}
+          </li>
+          <li style="margin-bottom: var(--space-md);">
+            {lang === 'en'
+              ? 'Fill in the form and upload your files. Write as much or as little as you are comfortable with.'
+              : 'ফর্ম পূরণ করুন এবং আপনার ফাইল আপলোড করুন।'}
+          </li>
+          <li style="margin-bottom: var(--space-md);">
+            {lang === 'en'
+              ? 'Save your receipt code. You will need it to check for editor replies.'
+              : 'রিসিপ্ট কোড সংরক্ষণ করুন। সম্পাদকদের জবাব দেখতে এটি প্রয়োজন হবে।'}
+          </li>
+        </ol>
+      </section>
+
+      <!-- What to send -->
+      <section style="margin-bottom: var(--space-2xl);">
+        <h2>{t(lang, 'submit.what_to_send_title')}</h2>
+        <div style="background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-lg); margin-top: var(--space-md);">
+          <pre style="white-space: pre-wrap; color: var(--color-text-muted); font-family: inherit; font-size: 0.9rem;">{t(lang, 'submit.what_to_send')}</pre>
+        </div>
+      </section>
+
+      <!-- What we can't accept -->
+      <section style="margin-bottom: var(--space-2xl);">
+        <h2>{t(lang, 'submit.what_not_title')}</h2>
+        <p class="text-muted">{t(lang, 'submit.what_not')}</p>
+      </section>
+
+      <!-- After submitting -->
+      <section>
+        <h2>{t(lang, 'submit.after_submit_title')}</h2>
+        <p class="text-muted">{t(lang, 'submit.after_submit')}</p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+

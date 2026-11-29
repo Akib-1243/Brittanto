@@ -1,0 +1,121 @@
+---
+// [lang]/document/[slug].astro — Individual document page
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import HashVerifier from '../../../components/HashVerifier.astro';
+import { getCollection } from 'astro:content';
+import { getLang, t, localePath } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('documents');
+  return docs.flatMap(doc => [
+    { params: { lang: 'en', slug: doc.slug }, props: { doc } },
+    { params: { lang: 'bn', slug: doc.slug }, props: { doc } },
+  ]);
+}
+
+const { lang: langParam, slug } = Astro.params;
+const lang = getLang(langParam);
+const { doc } = Astro.props;
+const { Content } = await doc.render();
+const currentPath = `/${lang}/document/${slug}`;
+
+const title   = lang === 'bn' ? doc.data.title_bn   : doc.data.title_en;
+const summary = lang === 'bn' ? doc.data.summary_bn : doc.data.summary_en;
+const sector  = lang === 'bn' ? doc.data.sector_bn  : doc.data.sector_en;
+const district = lang === 'bn' ? doc.data.district_bn : doc.data.district_en;
+
+const dateFormatted = new Date(doc.data.date).toLocaleDateString(
+  lang === 'bn' ? 'bn-BD' : 'en-GB',
+  { year: 'numeric', month: 'long', day: 'numeric' }
+);
+
+const pdfUrl = `/docs/${doc.data.pdf_path}`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={summary}
+  currentPath={currentPath}
+>
+  <div class="container">
+    <div class="doc-page" data-pagefind-body>
+
+      <!-- Back link -->
+      <p style="margin-bottom: var(--space-lg);">
+        <a href={localePath('/archive', lang)}>{t(lang, 'document.back_to_archive')}</a>
+      </p>
+
+      <!-- Document header -->
+      <div class="doc-page-header">
+        <span class={`badge badge-${doc.data.verification_status}`}>
+          {t(lang, `status.${doc.data.verification_status}`)}
+        </span>
+
+        <h1 style="margin-top: var(--space-md);">{title}</h1>
+
+        <div class="doc-meta-row">
+          <span>
+            <strong>{t(lang, 'document.published')}:</strong>
+            <time datetime={doc.data.date}>{dateFormatted}</time>
+          </span>
+          <span>
+            <strong>{t(lang, 'document.sector')}:</strong> {sector}
+          </span>
+          <span>
+            <strong>{t(lang, 'document.district')}:</strong> {district}
+          </span>
+        </div>
+
+        <!-- Summary -->
+        <section aria-labelledby="summary-heading">
+          <h2 id="summary-heading" class="text-sm text-muted" style="margin-bottom: var(--space-sm);">
+            {t(lang, 'document.summary')}
+          </h2>
+          <p>{summary}</p>
+        </section>
+
+        <!-- Redaction note if present -->
+        {doc.data.redaction_note_en && (
+          <p class="text-sm text-muted mt-sm" style="font-style: italic;">
+            ⚠ {lang === 'bn' ? doc.data.redaction_note_bn : doc.data.redaction_note_en}
+          </p>
+        )}
+      </div>
+
+      <!-- PDF download -->
+      <section aria-labelledby="download-heading">
+        <h2 id="download-heading" class="section-title">{t(lang, 'document.download_pdf')}</h2>
+        <a href={pdfUrl} class="doc-download-btn" download>
+          ↓ {doc.data.pdf_path}
+        </a>
+      </section>
+
+      <!-- Full content / body -->
+      <section style="margin: var(--space-xl) 0;" data-pagefind-body>
+        <Content />
+      </section>
+
+      <!-- Integrity section -->
+      <section aria-labelledby="integrity-heading" style="margin-top: var(--space-2xl);">
+        <h2 id="integrity-heading" class="section-title">{t(lang, 'document.hash_title')}</h2>
+
+        <HashVerifier
+          lang={lang}
+          expectedHash={doc.data.sha256}
+          filename={doc.data.pdf_path}
+        />
+
+        <!-- PGP signature link -->
+        <div class="integrity-box mt-lg">
+          <h3>{t(lang, 'document.signature_title')}</h3>
+          <p class="text-sm text-muted">{t(lang, 'document.signature_desc')}</p>
+          <a href="/manifest.json.asc" class="mt-sm" style="display: inline-block;">
+            {t(lang, 'document.signature_link')} ↗
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+

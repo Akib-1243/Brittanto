@@ -1,0 +1,52 @@
+---
+// DocumentCard.astro
+import type { Lang } from '../i18n/utils';
+import { t, localePath } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+  title_en: string;
+  title_bn: string;
+  date: string;
+  sector_en: string;
+  sector_bn: string;
+  district_en: string;
+  district_bn: string;
+  verification_status: 'verified' | 'pending' | 'unverified';
+  summary_en: string;
+  summary_bn: string;
+}
+
+const {
+  lang, slug, title_en, title_bn, date,
+  sector_en, sector_bn, district_en, district_bn,
+  verification_status, summary_en, summary_bn,
+} = Astro.props;
+
+const title   = lang === 'bn' ? title_bn   : title_en;
+const sector  = lang === 'bn' ? sector_bn  : sector_en;
+const district = lang === 'bn' ? district_bn : district_en;
+const summary = lang === 'bn' ? summary_bn : summary_en;
+const statusLabel = t(lang, `status.${verification_status}`);
+const href = localePath(`/document/${slug}`, lang);
+
+const dateFormatted = new Date(date).toLocaleDateString(
+  lang === 'bn' ? 'bn-BD' : 'en-GB',
+  { year: 'numeric', month: 'long', day: 'numeric' }
+);
+---
+
+<a href={href} class="doc-card" data-sector={sector_en} data-district={district_en} data-status={verification_status}>
+  <div class="doc-card-meta">
+    <span class={`badge badge-${verification_status}`}>{statusLabel}</span>
+    <span>{sector}</span>
+    <span>·</span>
+    <span>{district}</span>
+    <span>·</span>
+    <time datetime={date}>{dateFormatted}</time>
+  </div>
+  <div class="doc-card-title">{title}</div>
+  <p class="doc-card-summary">{summary}</p>
+</a>
+

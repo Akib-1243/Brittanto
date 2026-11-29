@@ -1,0 +1,234 @@
+---
+- name: Harden Ubuntu Server for Brittanto Intake
+  hosts: intake
+  become: true
+  vars:
+    admin_user: "brittanto"
+    ssh_port: 22
+    allowed_tcp_ports:
+      - 22    # SSH (consider changing to non-standard)
+      - 80    # HTTP (redirect to HTTPS or Tor)
+      - 443   # HTTPS (optional clearnet mirror)
+
+  tasks:
+
+    # ── System Updates ────────────────────────────────────────────────────────
+    - name: Update apt cache and upgrade all packages
+      apt:
+        update_cache: true
+        upgrade: dist
+        cache_valid_time: 3600
+
+    - name: Install essential packages
+      apt:
+        name:
+          - ufw
+          - fail2ban
+          - unattended-upgrades
+          - apt-listchanges
+          - curl
+          - gnupg
+          - rsyslog
+          - logrotate
+        state: present
+
+    # ── Automatic Security Updates ────────────────────────────────────────────
+    - name: Configure unattended-upgrades
+      copy:
+        dest: /etc/apt/apt.conf.d/50unattended-upgrades
+        content: |
+          Unattended-Upgrade::Allowed-Origins {
+            "${distro_id}:${distro_codename}-security";
+          };
+          Unattended-Upgrade::AutoFixInterruptedDpkg "true";
+          Unattended-Upgrade::MinimalSteps "true";
+          Unattended-Upgrade::Remove-Unused-Dependencies "true";
+          Unattended-Upgrade::Automatic-Reboot "false";
+        mode: '0644'
+
+    - name: Enable unattended-upgrades
+      copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        mode: '0644'
+
+    # ── SSH Hardening ──────────────────────────────────────────────────────────
+    - name: Harden SSH configuration
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+        state: present
+      loop:
+        - { regexp: '^#?PasswordAuthentication', line: 'PasswordAuthentication no' }
+        - { regexp: '^#?PermitRootLogin', line: 'PermitRootLogin no' }
+        - { regexp: '^#?X11Forwarding', line: 'X11Forwarding no' }
+        - { regexp: '^#?MaxAuthTries', line: 'MaxAuthTries 3' }
+        - { regexp: '^#?LoginGraceTime', line: 'LoginGraceTime 30' }
+        - { regexp: '^#?AllowAgentForwarding', line: 'AllowAgentForwarding no' }
+        - { regexp: '^#?AllowTcpForwarding', line: 'AllowTcpForwarding no' }
+        - { regexp: '^#?PermitEmptyPasswords', line: 'PermitEmptyPasswords no' }
+        - { regexp: '^#?Protocol', line: 'Protocol 2' }
+        - { regexp: '^#?LogLevel', line: 'LogLevel VERBOSE' }
+        - { regexp: '^#?ClientAliveInterval', line: 'ClientAliveInterval 300' }
+        - { regexp: '^#?ClientAliveCountMax', line: 'ClientAliveCountMax 2' }
+      notify: Restart SSH
+
+    # ── Disable IP Logging ─────────────────────────────────────────────────────
+    - name: Disable rsyslog kernel message logging
+      lineinfile:
+        path: /etc/rsyslog.conf
+        regexp: '^#?kern\.\*'
+        line: 'kern.*    /dev/null'
+
+    - name: Configure rsyslog to not log client IPs (auth log minimal)
+      copy:
+        dest: /etc/rsyslog.d/99-no-ip-logging.conf
+        content: |
+          # Brittanto: suppress connection source IP logging
+          :msg, contains, "Accepted publickey" stop
+          :msg, contains, "pam_unix(sshd:session)" stop
+        mode: '0644'
+      notify: Restart rsyslog
+
+    # ── Firewall (UFW) ─────────────────────────────────────────────────────────
+    - name: Reset UFW to defaults
+      ufw:
+        state: reset
+
+    - name: Set UFW default policies
+      ufw:
+        direction: "{{ item.direction }}"
+        policy: "{{ item.policy }}"
+      loop:
+        - { direction: incoming, policy: deny }
+        - { direction: outgoing, policy: allow }
+        - { direction: routed, policy: deny }
+
+    - name: Allow required TCP ports
+      ufw:
+        rule: allow
+        port: "{{ item | string }}"
+        proto: tcp
+      loop: "{{ allowed_tcp_ports }}"
+
+    - name: Limit SSH connections (rate limit)
+      ufw:
+        rule: limit
+        port: "{{ ssh_port | string }}"
+        proto: tcp
+
+    - name: Enable UFW
+      ufw:
+        state: enabled
+        logging: 'off'
+
+    # ── Fail2ban ──────────────────────────────────────────────────────────────
+    - name: Configure fail2ban for SSH
+      copy:
+        dest: /etc/fail2ban/jail.local
+        content: |
+          [DEFAULT]
+          bantime  = 3600
+          findtime = 600
+          maxretry = 3
+          backend  = systemd
+
+          [sshd]
+          enabled  = true
+          port     = {{ ssh_port }}
+          logpath  = %(sshd_log)s
+          maxretry = 3
+          bantime  = 86400
+        mode: '0644'
+      notify: Restart fail2ban
+
+    # ── Disable Unnecessary Services ──────────────────────────────────────────
+    - name: Disable unnecessary services
+      systemd:
+        name: "{{ item }}"
+        state: stopped
+        enabled: false
+      loop:
+        - avahi-daemon
+        - cups
+        - bluetooth
+      ignore_errors: true
+
+    # ── Kernel Hardening (sysctl) ─────────────────────────────────────────────
+    - name: Apply kernel hardening sysctl settings
+      copy:
+        dest: /etc/sysctl.d/99-brittanto-harden.conf
+        content: |
+          # Disable IP forwarding
+          net.ipv4.ip_forward = 0
+          net.ipv6.conf.all.forwarding = 0
+
+          # Disable source routing
+          net.ipv4.conf.all.accept_source_route = 0
+          net.ipv6.conf.all.accept_source_route = 0
+
+          # Enable SYN flood protection
+          net.ipv4.tcp_syncookies = 1
+
+          # Disable ICMP redirect acceptance
+          net.ipv4.conf.all.accept_redirects = 0
+          net.ipv6.conf.all.accept_redirects = 0
+
+          # Log suspicious packets
+          net.ipv4.conf.all.log_martians = 1
+
+          # Disable core dumps
+          fs.suid_dumpable = 0
+
+          # Restrict dmesg access
+          kernel.dmesg_restrict = 1
+
+          # Hide kernel pointers
+          kernel.kptr_restrict = 2
+        mode: '0644'
+      notify: Apply sysctl
+
+    # ── Admin User Setup ──────────────────────────────────────────────────────
+    - name: Create admin user (non-root)
+      user:
+        name: "{{ admin_user }}"
+        groups: sudo
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Ensure admin user has SSH authorized key
+      authorized_key:
+        user: "{{ admin_user }}"
+        key: "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
+        state: present
+
+    - name: Ensure sudoers requires password
+      lineinfile:
+        path: /etc/sudoers
+        regexp: '^%sudo'
+        line: '%sudo ALL=(ALL:ALL) ALL'
+        validate: 'visudo -cf %s'
+
+  handlers:
+    - name: Restart SSH
+      systemd:
+        name: ssh
+        state: restarted
+
+    - name: Restart fail2ban
+      systemd:
+        name: fail2ban
+        state: restarted
+
+    - name: Restart rsyslog
+      systemd:
+        name: rsyslog
+        state: restarted
+
+    - name: Apply sysctl
+      command: sysctl --system
+

@@ -1,0 +1,149 @@
+---
+// [lang]/index.astro — Cyber-minimalist split hero + 4-stat bar + how it works + latest docs
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocumentCard from '../../components/DocumentCard.astro';
+import { getCollection } from 'astro:content';
+import { getLang, t, localePath } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'bn' } },
+  ];
+}
+
+const { lang: langParam } = Astro.params;
+const lang = getLang(langParam);
+const currentPath = `/${lang}/`;
+
+const allDocs = await getCollection('documents');
+const latestDocs = allDocs
+  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
+  .slice(0, 3);
+---
+
+<BaseLayout lang={lang} currentPath={currentPath}>
+  <!-- Split Cyber Hero -->
+  <section class="container" data-pagefind-ignore>
+    <div class="hero-frame">
+      <div>
+        <h1 class="hero-title" set:html={t(lang, 'home.hero_title')} />
+        <p class="hero-subtitle">{t(lang, 'home.hero_subtitle')}</p>
+
+        <div class="hero-actions">
+          <a href={localePath('/submit', lang)} class="btn-primary">
+            {t(lang, 'home.submit_cta')}
+          </a>
+          <a href={localePath('/archive', lang)} class="btn-outline">
+            {t(lang, 'home.learn_more')}
+          </a>
+        </div>
+
+        <p class="hero-cta-note">⚠ {t(lang, 'home.submit_cta_note')}</p>
+      </div>
+
+      <!-- Right visual: pure inline SVG biometric/cryptographic ring (zero external requests) -->
+      <div class="hero-visual">
+        <div class="fingerprint-box" aria-hidden="true">
+          <svg class="fingerprint-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="120" cy="120" r="108" stroke="#1c2029" stroke-width="1" stroke-dasharray="3 5" />
+            <circle cx="120" cy="120" r="92" stroke="#1c2029" stroke-width="1" stroke-dasharray="2 6" />
+            <circle cx="120" cy="120" r="76" stroke="#2eff71" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 4" />
+            <!-- Fingerprint / ridge arcs -->
+            <g stroke="#d4dbe6" stroke-width="2" stroke-linecap="round" opacity="0.88">
+              <path d="M90 148c-6-16-4-38 10-52 14-14 36-14 50 0 8 8 12 20 10 34" stroke-dasharray="6 4" />
+              <path d="M98 156c-8-18-6-42 8-56 14-14 36-14 48 2 7 9 9 23 5 38" stroke-dasharray="8 3" />
+              <path d="M107 162c-7-17-5-38 7-50 11-11 28-10 37 4 5 8 5 21 0 34" stroke-dasharray="5 3" />
+              <path d="M116 165c-5-14-3-32 6-41 8-8 20-7 25 5 3 8 2 18-3 28" />
+              <path d="M125 162c-3-11-2-23 4-29 5-5 12-4 15 4 2 6 1 13-2 20" stroke="#2eff71" />
+              <path d="M82 136c-4-18 2-40 16-54 18-18 46-16 62 4 10 12 13 29 9 46" stroke-dasharray="3 5" opacity="0.55" />
+            </g>
+            <circle cx="120" cy="120" r="3" fill="#2eff71" />
+          </svg>
+        </div>
+
+        <div class="hero-trust">
+          <div class="hero-trust-label">{t(lang, 'home.trust_label')}</div>
+          <div class="hero-trust-logos">
+            <span>TOR v3</span>
+            <span>PGP</span>
+            <span>SHA-256</span>
+            <span>MAT2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Column Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">{t(lang, 'home.stat1')}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">SHA-256</div>
+        <div class="stat-label">{t(lang, 'home.stat2')}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">{t(lang, 'home.stat3')}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">24/7</div>
+        <div class="stat-label">{t(lang, 'home.stat4')}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-it-works" data-pagefind-ignore>
+    <div class="container">
+      <h2 class="section-title">{t(lang, 'home.how_it_works_title')}</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">01 //</div>
+          <h3>{t(lang, 'home.step1_title')}</h3>
+          <p>{t(lang, 'home.step1_desc')}</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">02 //</div>
+          <h3>{t(lang, 'home.step2_title')}</h3>
+          <p>{t(lang, 'home.step2_desc')}</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">03 //</div>
+          <h3>{t(lang, 'home.step3_title')}</h3>
+          <p>{t(lang, 'home.step3_desc')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest documents -->
+  {latestDocs.length > 0 && (
+    <section class="container" style="margin-top: var(--space-xl);">
+      <h2 class="section-title">{t(lang, 'home.latest_title')}</h2>
+      <div class="docs-grid">
+        {latestDocs.map(doc => (
+          <DocumentCard
+            lang={lang}
+            slug={doc.slug}
+            title_en={doc.data.title_en}
+            title_bn={doc.data.title_bn}
+            date={doc.data.date}
+            sector_en={doc.data.sector_en}
+            sector_bn={doc.data.sector_bn}
+            district_en={doc.data.district_en}
+            district_bn={doc.data.district_bn}
+            verification_status={doc.data.verification_status}
+            summary_en={doc.data.summary_en}
+            summary_bn={doc.data.summary_bn}
+          />
+        ))}
+      </div>
+      <p style="margin-top: var(--space-xl); text-align: center;">
+        <a href={localePath('/archive', lang)} class="btn-outline">{t(lang, 'home.view_all')} →</a>
+      </p>
+    </section>
+  )}
+</BaseLayout>

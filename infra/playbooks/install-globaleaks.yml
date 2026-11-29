@@ -1,0 +1,90 @@
+---
+- name: Install GlobaLeaks on Intake Server
+  hosts: intake
+  become: true
+  vars:
+    # REQUIRED: Copy the current SHA-256 checksum from https://docs.globaleaks.org
+    # Never run an unverified installer script as root.
+    globaleaks_installer_sha256: "REPLACE_WITH_SHA256_FROM_GLOBALEAKS_DOCS"
+
+  tasks:
+
+    - name: Fail if installer checksum has not been set
+      assert:
+        that:
+          - globaleaks_installer_sha256 != "REPLACE_WITH_SHA256_FROM_GLOBALEAKS_DOCS"
+          - globaleaks_installer_sha256 | length == 64
+        fail_msg: "Set globaleaks_installer_sha256 from https://docs.globaleaks.org before running this playbook."
+
+    - name: Ensure dependencies are present
+      apt:
+        name:
+          - curl
+          - gnupg
+          - apt-transport-https
+          - ca-certificates
+        state: present
+        update_cache: true
+
+    - name: Download GlobaLeaks official installer script (verified by SHA-256)
+      get_url:
+        url: https://deb.globaleaks.org/install-globaleaks.sh
+        dest: /tmp/install-globaleaks.sh
+        mode: '0755'
+        checksum: "sha256:{{ globaleaks_installer_sha256 }}"
+
+    - name: Run GlobaLeaks official installer
+      command: bash /tmp/install-globaleaks.sh
+      args:
+        creates: /usr/bin/globaleaks
+      # NOTE: This uses the official GlobaLeaks installer from deb.globaleaks.org.
+      # Do NOT replace this with a custom installation method.
+      # Review the installer script at https://github.com/globaleaks/globaleaks-whistleblowing-software
+      # before running on a production server.
+
+    - name: Ensure GlobaLeaks service is running and enabled
+      systemd:
+        name: globaleaks
+        state: started
+        enabled: true
+
+    - name: Wait for GlobaLeaks to be ready
+      wait_for:
+        port: 8083
+        host: 127.0.0.1
+        delay: 10
+        timeout: 120
+
+    - name: Clean up installer script
+      file:
+        path: /tmp/install-globaleaks.sh
+        state: absent
+
+    - name: Print post-install instructions
+      debug:
+        msg: |
+          ═══════════════════════════════════════════════════════════════════
+          GlobaLeaks installed. NEXT STEPS (do these manually):
+
+          1. Access admin panel via Tor: http://[ONION_ADDRESS]/admin
+             (The .onion address is in /var/globaleaks/tor/hostname)
+
+          2. Complete the setup wizard:
+             - Set platform name: "Brittanto"
+             - Enable Bangla (Bengali) and English languages
+             - Set contact email (use a ProtonMail or anonymous address)
+             - Enable Tor-only mode if possible
+
+          3. Configure encryption:
+             - Generate platform PGP keypair on an AIR-GAPPED device
+             - Upload the PUBLIC key only to GlobaLeaks
+             - Store the PRIVATE key on a YubiKey — NEVER on the server
+
+          4. Enable 2FA for admin account (TOTP or hardware key)
+
+          5. Test with a fake submission before going live
+
+          6. Check: cat /var/globaleaks/tor/hostname
+             — this is your .onion address
+          ═══════════════════════════════════════════════════════════════════
+
