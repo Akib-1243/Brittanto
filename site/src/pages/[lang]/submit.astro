@@ -29,17 +29,6 @@ const ONION_ADDRESS = 'tkmf67s5whajourd7agyhjjer2hvg2t4iyubbh6xz7dycuk2ouqzc3yd.
       <h1>{t(lang, 'submit.title')}</h1>
       <p class="text-muted mt-sm">{t(lang, 'submit.subtitle')}</p>
 
-      <!-- Warning box -->
-      <div class="warning-box" role="alert">
-        <h3>⚠ {t(lang, 'submit.warning_title')}</h3>
-        <p>{t(lang, 'submit.warning_text')}</p>
-        <p style="margin-top: var(--space-sm);">
-          <a href={localePath('/submit', lang === 'en' ? 'bn' : 'en') + '#guide'}>
-            {t(lang, 'submit.safety_guide_link')} →
-          </a>
-        </p>
-      </div>
-
       <!-- Onion address -->
       <div class="onion-address-box" id="guide">
         <p class="text-muted text-sm">{t(lang, 'submit.onion_title')}</p>
