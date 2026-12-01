@@ -1,54 +1,58 @@
-# Brittanto — Publication Site
+# Brittanto — Publication Site (`site/`)
 
-Built with [Astro](https://astro.build) · Deployed to [Cloudflare Pages](https://pages.cloudflare.com)
+Bilingual (Bangla & English) static archive built with [Astro 4](https://astro.build) and [Pagefind](https://pagefind.app). Zero cookies, zero third-party requests, and strict Content Security Policy (`script-src 'self'`).
 
-## Development
+## Local Development (Windows PowerShell)
 
-```bash
-# Install dependencies
+```powershell
+cd site
 npm install
 
-# Start dev server
+# Development server (hot reload; Pagefind search index requires a production build)
 npm run dev
 
-# Build for production (also runs Pagefind indexing)
+# Clean production build (recommended on Windows to avoid Pagefind file-lock errors)
+if (Test-Path dist) { Remove-Item -Recurse -Force dist }
+$env:ASTRO_TELEMETRY_DISABLED="1"
 npm run build
 
-# Preview production build
+# Preview production build with Pagefind search at http://localhost:4321
 npm run preview
 ```
 
+## Architecture Notes
+
+- **Bilingual routes**: `/en/` and `/bn/` generated via `src/pages/[lang]/` and `src/i18n/{en,bn}.json`.
+- **Strict CSP (`script-src 'self'`)**: Client-side scripts live in external files ([public/js/pagefind-init.js](public/js/pagefind-init.js) and [public/js/hash-verifier.js](public/js/hash-verifier.js)) instead of inline `<script>` blocks.
+- **Client-side verification**: [HashVerifier.astro](src/components/HashVerifier.astro) computes SHA-256 hashes locally in the browser using `crypto.subtle.digest` with no network calls.
+
 ## Deployment
 
-This site auto-deploys to Cloudflare Pages on every push to `main`.
+### Vercel
+Configured via [vercel.json](vercel.json) (strict security headers + `/` → `/en` redirect):
+- **Root Directory**: `site`
+- **Framework Preset**: `Astro`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
 
-**Build settings in Cloudflare Pages:**
-- Framework preset: Astro
-- Build command: `npm run build`
-- Build output directory: `dist`
+### Cloudflare Pages
+Configured via [public/_headers](public/_headers) and [public/_redirects](public/_redirects):
+- **Root Directory**: `site`
+- **Build Command**: `npm run build`
+- **Build Output Directory**: `dist`
 
-## Before Launch Checklist
+## Adding a Document
 
-- [ ] Replace `REPLACE_WITH_YOUR_ONION_ADDRESS.onion` in `src/pages/[lang]/submit.astro`
-- [ ] Replace GPG fingerprint and public key block in `src/pages/[lang]/about.astro`
-- [ ] Replace `REPLACE_WITH_ACTUAL_GPG_FINGERPRINT` in `src/i18n/en.json` and `src/i18n/bn.json`
-- [ ] Update `site` URL in `astro.config.mjs` with your actual Cloudflare Pages domain
-- [ ] Remove the example document in `src/content/documents/example-01.md`
-- [ ] Add `public/docs/` placeholder (or first real document)
-- [ ] Add `public/manifest.json.asc` (signed manifest from `pipeline/integrity.py`)
-- [ ] Test: no third-party requests in browser DevTools Network tab
-- [ ] Test: Pagefind search returns results after `npm run build`
-- [ ] Test: Language toggle works on all pages
-- [ ] Test: Hash verifier correctly identifies a matching and non-matching file
-- [ ] Test: CSP headers present (check Cloudflare Pages response headers)
+1. Run the offline pipeline (`sanitize.py` → `ocr.py` → `redact.py` → `integrity.py`).
+2. Copy the clean PDF to `public/docs/` and updated `manifest.json` + `manifest.json.asc` to `public/`.
+3. Add a `.md` file in `src/content/documents/` matching the schema in [src/content/config.ts](src/content/config.ts).
+4. Commit and push to `main` to trigger automatic static rebuild.
 
-## Content Structure
+## Pre-Launch Checklist (Real Production)
 
-Add new documents by:
-1. Running the full pipeline (`sanitize.py` → `ocr.py` → `integrity.py`)
-2. Copying the clean PDF to `public/docs/`
-3. Creating a `.md` file in `src/content/documents/` with all required frontmatter
-4. Committing and pushing — Cloudflare Pages builds and deploys automatically
-
-See `docs/sop-intake.md` and `docs/sop-sanitization.md` for the full editorial workflow.
-
+- [ ] Verify the `.onion` address in [src/pages/[lang]/submit.astro](src/pages/[lang]/submit.astro).
+- [ ] Replace GPG fingerprint and public key block in [src/pages/[lang]/about.astro](src/pages/[lang]/about.astro), [src/i18n/en.json](src/i18n/en.json), and [src/i18n/bn.json](src/i18n/bn.json).
+- [ ] Update `site` URL in [astro.config.mjs](astro.config.mjs) with your production domain.
+- [ ] Remove [src/content/documents/example-01.md](src/content/documents/example-01.md) and [public/docs/example-placeholder.pdf](public/docs/example-placeholder.pdf).
+- [ ] Replace placeholder [public/manifest.json.asc](public/manifest.json.asc) with a real GPG-signed manifest.
+- [ ] Confirm zero third-party requests and active CSP headers in Browser DevTools.

@@ -83,21 +83,31 @@ def sign_manifest(manifest_path: Path, key_id: str) -> Path:
     """GPG clearsign the manifest file. Returns path to .asc file."""
     asc_path = manifest_path.with_suffix(".json.asc")
 
+    env = dict(**__import__("os").environ)
+    if sys.stdin.isatty() and "GPG_TTY" not in env:
+        try:
+            tty = subprocess.run(["tty"], capture_output=True, text=True)
+            if tty.returncode == 0 and tty.stdout.strip():
+                env["GPG_TTY"] = tty.stdout.strip()
+        except FileNotFoundError:
+            pass
+
+    # Allow interactive pinentry prompt for passphrase-protected keys / YubiKeys
     result = subprocess.run(
         [
             "gpg",
-            "--batch",
             "--yes",
             "--local-user", key_id,
             "--clearsign",
             "--output", str(asc_path),
             str(manifest_path),
         ],
-        capture_output=True, text=True
+        env=env,
+        text=True,
     )
 
     if result.returncode != 0:
-        print(f"[ERROR] GPG signing failed:\n{result.stderr}")
+        print("[ERROR] GPG signing failed.")
         sys.exit(1)
 
     return asc_path
